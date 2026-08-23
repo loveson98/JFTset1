@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JFT Basic Test</title>
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --card: #ffffff;
+            --text: #1d1d1f;
+            --secondary: #6e6e73;
+            --accent: #0a66ff;
+            --accent-hover: #0044cc;
+            --border: #d2d2d7;
+            --green: #34c759;
+            --red: #ff3b30;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.2s ease;
+        }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container {
+            width: 100%;
+            max-width: 780px;
+            padding: 16px 20px 32px;
+            flex: 1;
+        }
+        header {
+            text-align: center;
+            padding: 28px 0 18px;
+        }
+        header h1 {
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+        .header-meta {
+            font-size: 13px;
+            color: var(--secondary);
+            margin-top: 4px;
+        }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .page-indicator {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--secondary);
+        }
+        .answered-count {
+            font-size: 13px;
+            color: var(--secondary);
+            background: var(--card);
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #e8e8ed;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+            transition: width 0.35s ease;
+            width: 0%;
+        }
+        .question-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+            transition: border-color var(--transition);
+        }
+        .question-card:hover {
+            border-color: #b8b8c0;
+        }
+        .q-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .q-number {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--accent);
+            background: #f0f5ff;
+            padding: 2px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .q-type {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .passage-box {
+            background: #fafafc;
+            border-left: 3px solid var(--accent);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #2c2c2e;
+        }
+        .q-text {
+            font-size: 15.5px;
+            font-weight: 500;
+            margin-bottom: 14px;
+            white-space: pre-line;
+            line-height: 1.7;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition);
+            font-size: 14.5px;
+            background: #fff;
+        }
+        .option-label:hover {
+            border-color: var(--accent);
+            background: #f8faff;
+        }
+        .option-label input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #c4c4cc;
+            border-radius: 50%;
+            margin: 0;
+            flex-shrink: 0;
+            cursor: pointer;
+            position: relative;
+            transition: all var(--transition);
+            outline: none;
+        }
+        .option-label input[type="radio"]:checked {
+            border-color: var(--accent);
+            border-width: 5px;
+            background: var(--accent);
+            box-shadow: inset 0 0 0 2px #fff;
+        }
+        .option-label input[type="radio"]:focus-visible {
+            box-shadow: 0 0 0 3px rgba(10, 102, 255, 0.25);
+        }
+        .option-label.selected {
+            border-color: var(--accent);
+            background: #f8faff;
+        }
+        .option-letter {
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 13px;
+            width: 20px;
+            flex-shrink: 0;
+        }
+        .option-label.selected .option-letter {
+            color: var(--accent);
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 22px;
+            gap: 12px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition);
+            letter-spacing: 0.01em;
+            font-family: inherit;
+            outline: none;
+        }
+        .btn:focus-visible {
+            box-shadow: 0 0 0 3px rgba(10, 102, 255, 0.3);
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+        .btn-secondary {
+            background: #fff;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover {
+            background: #f5f5f7;
+            border-color: #b8b8c0;
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .btn-submit {
+            background: var(--green);
+            color: #fff;
+            font-weight: 600;
+        }
+        .btn-submit:hover {
+            background: #2db84d;
+        }
+        .page-container {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+        .page-container.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .results-view {
+            display: none;
+        }
+        .results-view.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        .results-header {
+            text-align: center;
+            padding: 30px 0 10px;
+        }
+        .results-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .results-header .score-summary {
+            font-size: 16px;
+            color: var(--secondary);
+        }
+        .score-circle-wrap {
+            display: flex;
+            justify-content: center;
+            padding: 24px 0 16px;
+        }
+        .score-circle {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: #e8e8ed;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .score-circle-inner {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent) 0deg, #e8e8ed 0deg);
+            transition: background 0.05s linear;
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #fff calc(100% - 13px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #fff calc(100% - 13px));
+        }
+        .score-circle-text {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            font-weight: 700;
+        }
+        .score-circle-text .marks {
+            font-size: 36px;
+            letter-spacing: -0.02em;
+            display: block;
+        }
+        .score-circle-text .out-of {
+            font-size: 14px;
+            color: var(--secondary);
+            font-weight: 400;
+        }
+        .linear-progress-wrap {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto 18px;
+        }
+        .linear-progress-track {
+            width: 100%;
+            height: 14px;
+            background: #e8e8ed;
+            border-radius: 7px;
+            overflow: hidden;
+            position: relative;
+        }
+        .linear-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0a66ff, #34c759);
+            border-radius: 7px;
+            width: 0%;
+            transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .linear-progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--secondary);
+            margin-top: 6px;
+        }
+        .results-stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 12px 0 22px;
+        }
+        .stat-chip {
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            background: #fff;
+        }
+        .stat-chip.correct-chip {
+            color: var(--green);
+            border-color: #c8f0d0;
+            background: #f0fdf4;
+        }
+        .stat-chip.wrong-chip {
+            color: var(--red);
+            border-color: #ffd3d0;
+            background: #fff5f4;
+        }
+        .stat-chip.unanswered-chip {
+            color: #8e8e93;
+            border-color: #d2d2d7;
+            background: #f5f5f7;
+        }
+        .results-list {
+            margin-top: 10px;
+        }
+        .result-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow);
+            border-left-width: 4px;
+        }
+        .result-item.correct {
+            border-left-color: var(--green);
+        }
+        .result-item.wrong {
+            border-left-color: var(--red);
+        }
+        .result-item.unanswered {
+            border-left-color: #c4c4cc;
+        }
+        .result-item .ri-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+        .result-item .ri-qnum {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--secondary);
+        }
+        .result-item .ri-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 12px;
+            letter-spacing: 0.03em;
+        }
+        .result-item .ri-badge.correct-badge {
+            background: #e8f9ed;
+            color: var(--green);
+        }
+        .result-item .ri-badge.wrong-badge {
+            background: #ffe8e6;
+            color: var(--red);
+        }
+        .result-item .ri-badge.unanswered-badge {
+            background: #f0f0f2;
+            color: #8e8e93;
+        }
+        .result-item .ri-question {
+            font-size: 14.5px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            white-space: pre-line;
+            line-height: 1.6;
+        }
+        .result-item .ri-passage {
+            font-size: 13.5px;
+            color: var(--secondary);
+            background: #fafafc;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+        .result-item .ri-answers {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 13.5px;
+        }
+        .ri-answers .user-ans {
+            color: var(--red);
+        }
+        .ri-answers .user-ans.correct-ans {
+            color: var(--green);
+        }
+        .ri-answers .correct-ans {
+            color: var(--green);
+            font-weight: 500;
+        }
+        .ri-answers .no-answer {
+            color: #8e8e93;
+            font-style: italic;
+        }
+        .restart-btn-wrap {
+            text-align: center;
+            padding: 20px 0 10px;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px 12px 24px;
+            }
+            .question-card {
+                padding: 16px 14px;
+            }
+            header h1 {
+                font-size: 20px;
+            }
+            .btn {
+                padding: 10px 18px;
+                font-size: 14px;
+            }
+            .score-circle {
+                width: 130px;
+                height: 130px;
+            }
+            .score-circle-text .marks {
+                font-size: 28px;
+            }
+            .results-stats {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <header>
+            <h1>JFT Basic Test</h1>
+            <div class="header-meta">N5 Level Mock Exam &middot; 50 Questions &middot; 250 Marks</div>
+        </header>
+
+        <!-- Test View -->
+        <div id="testView">
+            <div class="top-bar">
+                <span class="page-indicator" id="pageIndicator">Page 1 of 9</span>
+                <span class="answered-count" id="answeredCount">0 / 50 answered</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="topProgressFill"></div>
+            </div>
+            <div id="pagesContainer"></div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" id="prevBtn" disabled>Previous</button>
+                <span id="navSpacer"></span>
+                <button class="btn btn-primary" id="nextBtn">Next</button>
+            </div>
+        </div>
+
+        <!-- Results View -->
+        <div class="results-view" id="resultsView">
+            <div class="results-header">
+                <h2>Test Results</h2>
+                <div class="score-summary" id="scoreSummaryText"></div>
+            </div>
+            <div class="score-circle-wrap">
+                <div class="score-circle" id="scoreCircle">
+                    <div class="score-circle-inner" id="scoreCircleInner"></div>
+                    <div class="score-circle-text">
+                        <span class="marks" id="scoreMarksDisplay">0</span>
+                        <span class="out-of">out of 250</span>
+                    </div>
+                </div>
+            </div>
+            <div class="linear-progress-wrap">
+                <div class="linear-progress-track">
+                    <div class="linear-progress-fill" id="linearProgressFill"></div>
+                </div>
+                <div class="linear-progress-label">
+                    <span id="pctLabel">0%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+            <div class="results-stats" id="resultsStats"></div>
+            <div class="results-list" id="resultsList"></div>
+            <div class="restart-btn-wrap">
+                <button class="btn btn-primary" id="restartBtn">Retake Test</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ─── QUESTION BANK ───
+            // Each question: { type, question, options (4), answer (index 0-3), passage? }
+            const questions = [
+                // Page 1 (Q1-6)
+                { type: 'grammar', question: 'わたし ___ がくせいです。', options: ['に', 'は', 'を', 'で'], answer: 1 },
+                { type: 'vocab', question: '「あさ」の はんたいは なんですか。', options: ['ひる', 'よる', 'ゆうがた', 'あした'], answer: 1 },
+                { type: 'kanji', question: '「みず」の かんじは どれですか。', options: ['火', '水', '木', '金'], answer: 1 },
+                { type: 'dialogue', question: 'A: おはようございます。\nB: ___。', options: ['こんばんは', 'こんにちは', 'おはようございます', 'おやすみなさい'], answer: 2 },
+                { type: 'reading', question: 'わたしは なんじに おきますか。', options: ['5じ', '6じ', '7じ', '8じ'], answer: 1,
+                    passage: 'わたしは まいあさ 6じに おきます。それから ごはんを たべて、がっこうへ いきます。' },
+                { type: 'fill', question: 'わたしは ___ に すんでいます。', options: ['とうきょう', 'べんきょう', 'かいもの', 'りょうり'], answer: 0 },
+
+                // Page 2 (Q7-12)
+                { type: 'grammar', question: 'あした とうきょう ___ いきます。', options: ['を', 'で', 'に', 'は'], answer: 2 },
+                { type: 'vocab', question: '「おおきい」の はんたいは なんですか。', options: ['ながい', 'あたらしい', 'みじかい', 'ちいさい'], answer: 3 },
+                { type: 'kanji', question: '「やま」の かんじは どれですか。', options: ['田', '川', '石', '山'], answer: 3 },
+                { type: 'dialogue', question: 'A: これは なんですか。\nB: ___。', options: ['はい、そうです', 'それは ほんです', 'いいえ、ちがいます', 'ありがとう'], answer: 1 },
+                { type: 'reading', question: 'えいがは どうでしたか。', options: ['つまらなかったです', 'むずかしかったです', 'おもしろかったです', 'たのしくなかったです'], answer: 2,
+                    passage: 'きのう わたしは ともだちと えいがを みました。えいがは とても おもしろかったです。' },
+                { type: 'fill', question: 'あした わたしは ___ を かいます。', options: ['えいが', 'ほん', 'でんわ', 'てんき'], answer: 1 },
+
+                // Page 3 (Q13-18)
+                { type: 'grammar', question: 'わたしは まいにち テレビ ___ みます。', options: ['に', 'で', 'は', 'を'], answer: 3 },
+                { type: 'vocab', question: 'つぎの なかで たべものは どれですか。', options: ['つくえ', 'いす', 'りんご', 'ほん'], answer: 2 },
+                { type: 'kanji', question: '「かわ」の かんじは どれですか。', options: ['川', '山', '口', '目'], answer: 0 },
+                { type: 'dialogue', question: 'A: おげんきですか。\nB: ___。', options: ['はい、げんきです', 'はい、そうです', 'いいえ、げんきです', 'どういたしまして'], answer: 0 },
+                { type: 'reading', question: 'あした どこへ いきますか。', options: ['こうえん', 'がっこう', 'えいがかん', 'レストラン'], answer: 0,
+                    passage: 'あした わたしは かぞくと こうえんへ いきます。こうえんで おべんとうを たべます。' },
+                { type: 'fill', question: 'わたしは がっこうで ___ を べんきょうします。', options: ['でんしゃ', 'こうえん', 'にほんご', 'みず'], answer: 2 },
+
+                // Page 4 (Q19-24)
+                { type: 'grammar', question: 'きのう わたしは ほん ___ よみました。', options: ['を', 'に', 'で', 'と'], answer: 0 },
+                { type: 'vocab', question: '「げつようび」の つぎの ひは なんですか。', options: ['かようび', 'にちようび', 'どようび', 'きんようび'], answer: 0 },
+                { type: 'kanji', question: '「ひと」の かんじは どれですか。', options: ['入', '人', '八', '大'], answer: 1 },
+                { type: 'dialogue', question: 'A: いくらですか。\nB: ___。', options: ['はい、そうです', 'わかりました', '500えんです', 'いってきます'], answer: 2 },
+                { type: 'reading', question: 'つくえの うえに なにが ありますか。', options: ['ほん', 'いす', 'かばん', 'でんわ'], answer: 0,
+                    passage: 'わたしの へやに つくえと いすが あります。つくえの うえに ほんが あります。' },
+                { type: 'fill', question: 'まいばん わたしは おふろに ___。', options: ['たべます', 'のみます', 'みます', 'はいります'], answer: 3 },
+
+                // Page 5 (Q25-30)
+                { type: 'grammar', question: 'この ケーキは ___ です。', options: ['おいしく', 'おいしかった', 'おいしい', 'おいし'], answer: 2 },
+                { type: 'vocab', question: '「でんわ」は なにを しますか。', options: ['たべます', 'はなします', 'のみます', 'みます'], answer: 1 },
+                { type: 'kanji', question: '「いち」の かんじは どれですか。', options: ['二', '三', '一', '四'], answer: 2 },
+                { type: 'dialogue', question: 'A: どうも ありがとうございます。\nB: ___。', options: ['すみません', 'ごめんなさい', 'どういたしまして', 'いってきます'], answer: 2 },
+                { type: 'reading', question: 'わたしは なにで かいしゃへ いきますか。', options: ['くるま', 'バス', 'じてんしゃ', 'でんしゃ'], answer: 3,
+                    passage: 'わたしは まいにち でんしゃで かいしゃへ いきます。でんしゃは とても べんりです。' },
+                { type: 'fill', question: 'この みちは ___ です。', options: ['ひろい', 'ひろく', 'ひろ', 'ひろかった'], answer: 0 },
+
+                // Page 6 (Q31-36)
+                { type: 'grammar', question: 'わたしは 7じ ___ おきます。', options: ['で', 'を', 'は', 'に'], answer: 3 },
+                { type: 'vocab', question: '「あめ」は なにから ふりますか。', options: ['そら', 'つち', 'うみ', 'かわ'], answer: 0 },
+                { type: 'kanji', question: '「にほん」の かんじは どれですか。', options: ['日本', '本日', '日曜', '月曜'], answer: 0 },
+                { type: 'dialogue', question: 'A: これは あなたの かばんですか。\nB: ___。', options: ['はい、わたしのです', 'いいえ、わたしのじゃありません', 'はい、あなたのです', 'いいえ、ありがとう'], answer: 0 },
+                { type: 'grammar', question: 'あの やまは ___ です。', options: ['たか', 'たかく', 'たかい', 'たかかった'], answer: 2 },
+                { type: 'vocab', question: '「きょうしつ」に あるものは どれですか。', options: ['つくえ', 'ふとん', 'ベッド', 'れいぞうこ'], answer: 0 },
+
+                // Page 7 (Q37-42)
+                { type: 'kanji', question: '「てんき」の かんじは どれですか。', options: ['元気', '電気', '天気', '空気'], answer: 2 },
+                { type: 'dialogue', question: 'A: いってきます。\nB: ___。', options: ['ただいま', 'いってらっしゃい', 'おかえりなさい', 'いらっしゃいませ'], answer: 1 },
+                { type: 'grammar', question: 'わたしは えいご ___ はなします。', options: ['を', 'に', 'で', 'は'], answer: 0 },
+                { type: 'vocab', question: '「はし」で なにを しますか。', options: ['のみます', 'たべます', 'ききます', 'みます'], answer: 1 },
+                { type: 'kanji', question: '「がっこう」の かんじは どれですか。', options: ['学生', '学校', '先生', '大学'], answer: 1 },
+                { type: 'dialogue', question: 'A: すみません、トイレは どこですか。\nB: ___。', options: ['あそこです', 'はい、そうです', 'わかりませんか', 'どういたしまして'], answer: 0 },
+
+                // Page 8 (Q43-48)
+                { type: 'grammar', question: 'これは わたし ___ かばんです。', options: ['に', 'を', 'の', 'で'], answer: 2 },
+                { type: 'vocab', question: '「あたま」は からだの どこに ありますか。', options: ['うえ', 'した', 'なか', 'そと'], answer: 0 },
+                { type: 'kanji', question: '「こども」の かんじは どれですか。', options: ['先生', '大人', '子供', '学生'], answer: 2 },
+                { type: 'dialogue', question: 'A: なにを していますか。\nB: ___。', options: ['ほんを よみました', 'ほんを よみます', 'ほんを よみません', 'ほんを よんでいます'], answer: 3 },
+                { type: 'grammar', question: 'あの ひとは ___ ひとです。', options: ['しんせつ', 'しんせつだ', 'しんせつな', 'しんせつに'], answer: 2 },
+                { type: 'vocab', question: '「えき」で なにを しますか。', options: ['りょうりを します', 'かいものを します', 'べんきょうを します', 'でんしゃに のります'], answer: 3 },
+
+                // Page 9 (Q49-50)
+                { type: 'kanji', question: '「でんしゃ」の かんじは どれですか。', options: ['車', '電車', '駅', '道'], answer: 1 },
+                { type: 'dialogue', question: 'A: きょうは いい てんきですね。\nB: ___。', options: ['ちがいます', 'そうですね', 'どういたしまして', 'すみません'], answer: 1 },
+            ];
+
+            const QUESTIONS_PER_PAGE = 6;
+            const TOTAL_QUESTIONS = questions.length;
+            const TOTAL_PAGES = Math.ceil(TOTAL_QUESTIONS / QUESTIONS_PER_PAGE);
+            const MARKS_PER_QUESTION = 5;
+            const TOTAL_MARKS = TOTAL_QUESTIONS * MARKS_PER_QUESTION; // 250
+
+            // ─── STATE ───
+            let userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+            let currentPage = 0;
+
+            // ─── DOM REFS ───
+            const testView = document.getElementById('testView');
+            const resultsView = document.getElementById('resultsView');
+            const pagesContainer = document.getElementById('pagesContainer');
+            const pageIndicator = document.getElementById('pageIndicator');
+            const answeredCountEl = document.getElementById('answeredCount');
+            const topProgressFill = document.getElementById('topProgressFill');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const navSpacer = document.getElementById('navSpacer');
+            const scoreSummaryText = document.getElementById('scoreSummaryText');
+            const scoreCircleInner = document.getElementById('scoreCircleInner');
+            const scoreMarksDisplay = document.getElementById('scoreMarksDisplay');
+            const linearProgressFill = document.getElementById('linearProgressFill');
+            const pctLabel = document.getElementById('pctLabel');
+            const resultsStats = document.getElementById('resultsStats');
+            const resultsList = document.getElementById('resultsList');
+            const restartBtn = document.getElementById('restartBtn');
+
+            // ─── BUILD PAGES ───
+            function buildPages() {
+                pagesContainer.innerHTML = '';
+                for (let p = 0; p < TOTAL_PAGES; p++) {
+                    const pageDiv = document.createElement('div');
+                    pageDiv.className = 'page-container';
+                    if (p === 0) pageDiv.classList.add('active');
+                    pageDiv.id = 'page-' + p;
+                    const start = p * QUESTIONS_PER_PAGE;
+                    const end = Math.min(start + QUESTIONS_PER_PAGE, TOTAL_QUESTIONS);
+                    for (let qi = start; qi < end; qi++) {
+                        pageDiv.appendChild(buildQuestionCard(qi));
+                    }
+                    pagesContainer.appendChild(pageDiv);
+                }
+                updateNavButtons();
+                updateProgress();
+            }
+
+            function buildQuestionCard(index) {
+                const q = questions[index];
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = 'qcard-' + index;
+
+                const header = document.createElement('div');
+                header.className = 'q-header';
+                const numSpan = document.createElement('span');
+                numSpan.className = 'q-number';
+                numSpan.textContent = 'Q' + (index + 1);
+                const typeSpan = document.createElement('span');
+                typeSpan.className = 'q-type';
+                typeSpan.textContent = getTypeLabel(q.type);
+                header.appendChild(numSpan);
+                header.appendChild(typeSpan);
+                card.appendChild(header);
+
+                if (q.passage) {
+                    const passageBox = document.createElement('div');
+                    passageBox.className = 'passage-box';
+                    passageBox.textContent = q.passage;
+                    card.appendChild(passageBox);
+                }
+
+                const qText = document.createElement('div');
+                qText.className = 'q-text';
+                qText.textContent = q.question;
+                card.appendChild(qText);
+
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                const letters = ['A', 'B', 'C', 'D'];
+                q.options.forEach((opt, oi) => {
+                    const label = document.createElement('label');
+                    label.className = 'option-label';
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = 'q' + index;
+                    radio.value = oi;
+                    radio.dataset.qIndex = index;
+                    radio.dataset.optIndex = oi;
+                    const letterSpan = document.createElement('span');
+                    letterSpan.className = 'option-letter';
+                    letterSpan.textContent = letters[oi] + '.';
+                    const optTextSpan = document.createElement('span');
+                    optTextSpan.textContent = opt;
+                    label.appendChild(radio);
+                    label.appendChild(letterSpan);
+                    label.appendChild(optTextSpan);
+                    radio.addEventListener('change', function() {
+                        userAnswers[index] = oi;
+                        updateSelectedClass(index);
+                        updateProgress();
+                        updateNavButtons();
+                    });
+                    optionsDiv.appendChild(label);
+                });
+                card.appendChild(optionsDiv);
+                return card;
+            }
+
+            function getTypeLabel(type) {
+                const map = {
+                    grammar: 'Grammar',
+                    kanji: 'Kanji',
+                    vocab: 'Vocabulary',
+                    reading: 'Reading',
+                    dialogue: 'Dialogue',
+                    fill: 'Fill-in',
+                };
+                return map[type] || type;
+            }
+
+            function updateSelectedClass(qIndex) {
+                const card = document.getElementById('qcard-' + qIndex);
+                if (!card) return;
+                const labels = card.querySelectorAll('.option-label');
+                labels.forEach((label, oi) => {
+                    const radio = label.querySelector('input[type="radio"]');
+                    if (userAnswers[qIndex] === oi) {
+                        label.classList.add('selected');
+                        radio.checked = true;
+                    } else {
+                        label.classList.remove('selected');
+                        radio.checked = false;
+                    }
+                });
+            }
+
+            function updateProgress() {
+                const answered = userAnswers.filter(a => a !== null).length;
+                answeredCountEl.textContent = answered + ' / ' + TOTAL_QUESTIONS + ' answered';
+                const pct = (answered / TOTAL_QUESTIONS) * 100;
+                topProgressFill.style.width = pct + '%';
+                // Refresh selected states for current page
+                refreshCurrentPageRadios();
+            }
+
+            function refreshCurrentPageRadios() {
+                const start = currentPage * QUESTIONS_PER_PAGE;
+                const end = Math.min(start + QUESTIONS_PER_PAGE, TOTAL_QUESTIONS);
+                for (let qi = start; qi < end; qi++) {
+                    updateSelectedClass(qi);
+                }
+            }
+
+            function updateNavButtons() {
+                pageIndicator.textContent = 'Page ' + (currentPage + 1) + ' of ' + TOTAL_PAGES;
+                prevBtn.disabled = currentPage === 0;
+                const isLastPage = currentPage === TOTAL_PAGES - 1;
+                if (isLastPage) {
+                    nextBtn.style.display = 'none';
+                    navSpacer.innerHTML =
+                        '<button class="btn btn-submit" id="submitBtn">Submit Test</button>';
+                    const submitBtn = document.getElementById('submitBtn');
+                    if (submitBtn) {
+                        submitBtn.addEventListener('click', handleSubmit);
+                    }
+                } else {
+                    nextBtn.style.display = '';
+                    navSpacer.innerHTML = '';
+                }
+                // Show/hide pages
+                const pages = pagesContainer.querySelectorAll('.page-container');
+                pages.forEach((pg, idx) => {
+                    pg.classList.toggle('active', idx === currentPage);
+                });
+            }
+
+            function goToPage(page) {
+                if (page < 0 || page >= TOTAL_PAGES) return;
+                currentPage = page;
+                updateNavButtons();
+                updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // ─── SUBMIT ───
+            function handleSubmit() {
+                const unanswered = userAnswers.filter(a => a === null).length;
+                if (unanswered > 0) {
+                    const confirmMsg = unanswered + ' question(s) are still unanswered.\n\n' +
+                        'Unanswered questions will be marked as wrong.\nDo you want to continue?';
+                    if (!window.confirm(confirmMsg)) return;
+                }
+                showResults();
+            }
+
+            function showResults() {
+                testView.style.display = 'none';
+                resultsView.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                let correctCount = 0;
+                let wrongCount = 0;
+                let unansweredCount = 0;
+
+                const resultsData = questions.map((q, i) => {
+                    const userAns = userAnswers[i];
+                    const isCorrect = userAns !== null && userAns === q.answer;
+                    if (userAns === null) unansweredCount++;
+                    else if (isCorrect) correctCount++;
+                    else wrongCount++;
+                    return { q, i, userAns, isCorrect };
+                });
+
+                const score = correctCount * MARKS_PER_QUESTION;
+                const pct = (score / TOTAL_MARKS) * 100;
+
+                // Header
+                scoreSummaryText.textContent = correctCount + ' correct  ·  ' + wrongCount + ' wrong  ·  ' +
+                    unansweredCount + ' unanswered';
+
+                // Circular progress
+                setTimeout(() => {
+                    const deg = (score / TOTAL_MARKS) * 360;
+                    scoreCircleInner.style.background = 'conic-gradient(var(--accent) ' + deg +
+                        'deg, #e8e8ed ' + deg + 'deg)';
+                }, 80);
+
+                // Animated count-up for score
+                animateCounter(scoreMarksDisplay, 0, score, 1200);
+
+                // Linear progress
+                setTimeout(() => {
+                    linearProgressFill.style.width = pct + '%';
+                }, 200);
+                pctLabel.textContent = Math.round(pct) + '%';
+
+                // Stats chips
+                resultsStats.innerHTML = '';
+                const chips = [
+                    { text: 'Correct: ' + correctCount, cls: 'correct-chip' },
+                    { text: 'Wrong: ' + wrongCount, cls: 'wrong-chip' },
+                    { text: 'Unanswered: ' + unansweredCount, cls: 'unanswered-chip' },
+                    { text: 'Score: ' + score + ' / ' + TOTAL_MARKS, cls: '' },
+                ];
+                chips.forEach(c => {
+                    const chip = document.createElement('span');
+                    chip.className = 'stat-chip ' + (c.cls || '');
+                    chip.textContent = c.text;
+                    resultsStats.appendChild(chip);
+                });
+
+                // Results list
+                resultsList.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+                resultsData.forEach(({ q, i, userAns, isCorrect }) => {
+                    const item = document.createElement('div');
+                    item.className = 'result-item';
+                    if (userAns === null) item.classList.add('unanswered');
+                    else if (isCorrect) item.classList.add('correct');
+                    else item.classList.add('wrong');
+
+                    const header = document.createElement('div');
+                    header.className = 'ri-header';
+                    const qnum = document.createElement('span');
+                    qnum.className = 'ri-qnum';
+                    qnum.textContent = 'Q' + (i + 1) + ' · ' + getTypeLabel(q.type);
+                    header.appendChild(qnum);
+                    const badge = document.createElement('span');
+                    badge.className = 'ri-badge';
+                    if (userAns === null) {
+                        badge.classList.add('unanswered-badge');
+                        badge.textContent = 'UNANSWERED';
+                    } else if (isCorrect) {
+                        badge.classList.add('correct-badge');
+                        badge.textContent = '✓ CORRECT';
+                    } else {
+                        badge.classList.add('wrong-badge');
+                        badge.textContent = '✗ WRONG';
+                    }
+                    header.appendChild(badge);
+                    item.appendChild(header);
+
+                    if (q.passage) {
+                        const passageDiv = document.createElement('div');
+                        passageDiv.className = 'ri-passage';
+                        passageDiv.textContent = q.passage;
+                        item.appendChild(passageDiv);
+                    }
+
+                    const qDiv = document.createElement('div');
+                    qDiv.className = 'ri-question';
+                    qDiv.textContent = q.question;
+                    item.appendChild(qDiv);
+
+                    const answersDiv = document.createElement('div');
+                    answersDiv.className = 'ri-answers';
+                    if (userAns === null) {
+                        answersDiv.innerHTML = '<span class="no-answer">No answer selected</span>';
+                        answersDiv.innerHTML += '<br><span class="correct-ans">Correct answer: ' +
+                            letters[q.answer] + '. ' + q.options[q.answer] + '</span>';
+                    } else {
+                        const userAnsText = letters[userAns] + '. ' + q.options[userAns];
+                        const correctAnsText = letters[q.answer] + '. ' + q.options[q.answer];
+                        if (isCorrect) {
+                            answersDiv.innerHTML = '<span class="user-ans correct-ans">Your answer: ' +
+                                userAnsText + ' ✓</span>';
+                        } else {
+                            answersDiv.innerHTML = '<span class="user-ans">Your answer: ' + userAnsText +
+                                ' ✗</span>';
+                            answersDiv.innerHTML += '<br><span class="correct-ans">Correct answer: ' +
+                                correctAnsText + '</span>';
+                        }
+                    }
+                    item.appendChild(answersDiv);
+                    resultsList.appendChild(item);
+                });
+            }
+
+            function animateCounter(element, start, end, duration) {
+                const range = end - start;
+                const startTime = performance.now();
+                function step(now) {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const current = Math.round(start + range * eased);
+                    element.textContent = current;
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    } else {
+                        element.textContent = end;
+                    }
+                }
+                requestAnimationFrame(step);
+            }
+
+            function restartTest() {
+                userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+                currentPage = 0;
+                resultsView.classList.remove('active');
+                resultsList.innerHTML = '';
+                resultsStats.innerHTML = '';
+                scoreMarksDisplay.textContent = '0';
+                linearProgressFill.style.width = '0%';
+                scoreCircleInner.style.background = 'conic-gradient(var(--accent) 0deg, #e8e8ed 0deg)';
+                pctLabel.textContent = '0%';
+                testView.style.display = '';
+                buildPages();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // ─── EVENT LISTENERS ───
+            prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
+            nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
+            restartBtn.addEventListener('click', restartTest);
+
+            // ─── INIT ───
+            buildPages();
+
+            // Keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (testView.style.display === 'none') return; // results visible
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    if (currentPage < TOTAL_PAGES - 1) goToPage(currentPage + 1);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    if (currentPage > 0) goToPage(currentPage - 1);
+                }
+            });
+
+            console.log('JFT Basic Test loaded: ' + TOTAL_QUESTIONS + ' questions, ' + TOTAL_MARKS +
+                ' marks total.');
+            console.log('Each question = ' + MARKS_PER_QUESTION + ' marks.');
+        })();
+    </script>
+</body>
+</html>
